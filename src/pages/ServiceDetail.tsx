@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { Suspense } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Suspense, useEffect } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SEOHead from "@/components/SEOHead";
@@ -11,6 +11,7 @@ import { SITE_URL } from "@/data/site";
 import { trackEvent } from "@/lib/analytics";
 import NotFound from "@/pages/NotFound";
 import { useEnter } from "@/lib/boot";
+import { scrollToId } from "@/lib/scrollToId";
 import { FinalCTA, Footer } from "@/components/lazyParts";
 
 
@@ -38,6 +39,13 @@ const ServiceDetail = ({ side }: { side?: string }) => {
   const enter = useEnter();
   const { slug } = useParams<{ slug: string }>();
   const service = side ? getSideService(side) : getService(slug);
+  const { hash } = useLocation();
+
+  // Offer boxes on posts link to a section (/services/voip-asterisk#asterisk-upgrades).
+  useEffect(() => {
+    if (!hash) return;
+    return scrollToId(hash.slice(1), { smooth: false });
+  }, [hash]);
 
   if (!service) return <NotFound />;
 
@@ -164,7 +172,7 @@ const ServiceDetail = ({ side }: { side?: string }) => {
                 // The divider goes by index: each section is the first child of
                 // its own Reveal, so :first-child matched (and stripped) them all.
                 <Reveal key={s.heading} index={Math.min(i + 1, 4)}>
-                  <section className={`py-10 ${i > 0 ? "border-t border-hairline/[0.08]" : "pt-0"}`}>
+                  <section id={s.id} className={`scroll-mt-28 py-10 ${i > 0 ? "border-t border-hairline/[0.08]" : "pt-0"}`}>
                     <h2 className="type-h3 text-foreground">{s.heading}</h2>
                     <p className="type-body measure mt-4 text-muted-foreground">{s.body}</p>
                     {s.bullets && (

@@ -4,6 +4,8 @@ export interface ServiceFaq {
 }
 
 export interface ServiceSection {
+  /** Anchor for links from posts, e.g. /services/voip-asterisk#asterisk-upgrades. */
+  id?: string;
   heading: string;
   body: string;
   bullets?: string[];
@@ -115,6 +117,17 @@ export const servicesData: Service[] = [
         ],
       },
       {
+        id: "asterisk-upgrades",
+        heading: "Asterisk upgrades and fixes, quoted up front",
+        body: "If your PBX or call center runs on an Asterisk version that is out of support, or on a server nobody wants to touch, start with a free 30-minute call. I look at what you run, then quote a fixed price for an agreed scope, so you know the cost before any work starts. Most jobs are one of these:",
+        bullets: [
+          "Upgrade to Asterisk 22 or 24 LTS, including the move from chan_sip to PJSIP, tested on a copy first with a rollback plan",
+          "A review of a dialplan, queues and trunks someone else built, with a written list of risks and what to fix first",
+          "A new SIP trunk or a second carrier for failover, tested before cut-over",
+          "Fixes for one-way audio, dropped registrations and calls that fail under load",
+        ],
+      },
+      {
         heading: "Why the control layer matters",
         body: "Asterisk is excellent at moving audio and poor at being a business system. I keep dialplan logic minimal and push decisions into a Laravel service that talks to Asterisk over AMI or ARI. Campaign rules, lead ordering, compliance windows, and agent assignment all live in code that is testable and versioned, which means changing a routing rule does not mean editing a dialplan on a production box at midnight.",
       },
@@ -135,6 +148,10 @@ export const servicesData: Service[] = [
       {
         q: "Can you integrate a dialer with my existing CRM?",
         a: "Yes. If the CRM has an API or a database I can reach, leads flow out and dispositions flow back through a queued sync layer with retries and conflict handling.",
+      },
+      {
+        q: "How much does an Asterisk upgrade cost?",
+        a: "It depends on the version gap, how many custom dialplan pieces and modules you rely on, and whether chan_sip has to move to PJSIP. After a free 30-minute call I quote a fixed price for an agreed scope, so the number does not grow while the work is under way.",
       },
       {
         q: "Do you handle compliance requirements?",

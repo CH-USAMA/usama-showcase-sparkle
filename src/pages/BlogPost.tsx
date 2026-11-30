@@ -13,6 +13,8 @@ import { SITE_URL, WHATSAPP_URL } from "@/data/site";
 import NotFound from "@/pages/NotFound";
 import { PRIORITY_TIMING, responsiveImage } from "@/lib/img";
 import { BlogRecommendations, FinalCTA, Footer } from "@/components/lazyParts";
+import PostOffer from "@/components/PostOffer";
+import { offerForTags } from "@/data/postOffers";
 
 
 /** Table of contents from the top-level headings, ignoring fenced code. */
@@ -34,6 +36,8 @@ const BlogPost = () => {
 
   const post = useMemo(() => written || trendingPosts.find((p) => p.slug === slug), [slug, written, trendingPosts]);
   const headings = useMemo(() => (post ? extractHeadings(post.content) : []), [post]);
+  // Service offer for matching topics, on own posts only (not curated trending links).
+  const offer = written ? offerForTags(written.tags) : undefined;
 
   // A post published after this build is not in the snapshot: wait for the
   // API rather than flashing "not found".
@@ -163,6 +167,8 @@ const BlogPost = () => {
               )}
 
               <Markdown>{post.content}</Markdown>
+
+              {offer && <PostOffer offer={offer} post={post.slug} />}
 
               <p className="mt-14 flex flex-wrap items-center gap-2 border-t border-hairline/[0.08] pt-8 font-inter text-sm text-muted-foreground">
                 <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
