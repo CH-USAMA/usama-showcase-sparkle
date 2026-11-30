@@ -288,7 +288,7 @@ Dates from the Node.js Release schedule:
 
 Node 24 moved into maintenance on 20 October 2026; it keeps getting security fixes until April 2028 but fewer backports. Node 25 never became LTS and reached end of life on 1 June 2026. Node 20 reached end of life on 30 April 2026.
 
-One more date: the project shipped security releases for the 26.x, 24.x and 22.x lines from 21 October 2026, with the highest severity rated HIGH (for example, TLS handling of non-canonical IP addresses). Whatever line you run, make sure you are on a build that includes those fixes. Node 26.13.0 does.
+Two more dates: the project shipped security releases for the 26.x, 24.x and 22.x lines from 21 October 2026, with the highest severity rated HIGH (for example, TLS handling of non-canonical IP addresses), and another round on 11 November 2026: 26.13.1, 24.22.3 and 22.23.5 fix 16 CVEs, 7 of them rated HIGH, mostly in HTTP/2 and TLS servers (crashes, memory leaks and heap memory sent back to clients). Whatever line you run, be on 26.13.1, 24.22.3 or 22.23.5 or newer.
 
 ## What is new since Node 24
 
@@ -404,9 +404,9 @@ If you only ever run LTS, very little changes: one upgrade window a year, every 
 
 Check these before you change any production runtime:
 
-- **Docker**: the official \`node:26\`, \`node:26-bookworm-slim\`, \`node:26-trixie-slim\` and \`node:26-alpine\` tags exist. On 14 October, \`node:lts\` still pointed at the same image as \`node:24\`. If you build from \`node:lts\`, expect it to follow 26 after the promotion without any change on your side, so pin the major instead.
-- **AWS Lambda**: \`nodejs26.x\` is in public preview, which AWS says is not for production workloads. Its target for general availability is November 2026.
-- **Vercel**: the Node.js versions page lists 24.x (the default) and 22.x. I would wait until 26.x appears there, then set it with \`engines\`.
+- **Docker**: the official \`node:26\`, \`node:26-bookworm-slim\`, \`node:26-trixie-slim\` and \`node:26-alpine\` tags exist. Since the LTS promotion, \`node:lts\` points at the same image as \`node:26\` (checked 30 November 2026), so a Dockerfile built from \`node:lts\` moved from 24 to 26 without any change on your side. Pin the major instead.
+- **AWS Lambda**: \`nodejs26.x\` is now a supported runtime on Amazon Linux 2023, with deprecation forecast for 30 April 2029 (a year after \`nodejs24.x\`). Changing the runtime identifier is the whole switch, but run your tests first: AWS does not promise compatibility between major versions.
+- **Vercel**: the Node.js versions page now lists 26.x as the default for new projects, with 24.x and 22.x still available. Existing projects keep the version in their settings until you change it or set it with \`engines\`.
 
 Make the version explicit everywhere it is read:
 
@@ -424,7 +424,7 @@ strategy:
 
 ## Upgrade checklist
 
-1. **Apply the October 2026 security release** on the line you run today (26.12.1 or later, 24.22.2 or later).
+1. **Apply the November 2026 security release** on the line you run today (26.13.1, 24.22.3 or 22.23.5 or later).
 2. **Run the test suite on 26 with deprecations as errors**: \`NODE_OPTIONS=--throw-deprecation npm test\`. That turns every runtime warning above into a failing test with a stack trace.
 3. **Search for the removed APIs** in the table, including inside \`node_modules\`, and update the dependencies that use them.
 4. **Rebuild native addons** from a clean install.
@@ -648,12 +648,12 @@ Planning an Asterisk upgrade, or moving off chan_sip and macros? See [VoIP and A
     title: "PHP 8.6 for Laravel Developers: Partial Function Application, clamp() and What Breaks",
     seo_title: "PHP 8.6 for Laravel Developers: What's New, What Breaks",
     slug: "php-8-6-whats-new-laravel-developers",
-    excerpt: "PHP 8.6 lands on 19 November 2026: partial function application, clamp(), readonly defaults, what breaks, the deprecations and an upgrade checklist.",
+    excerpt: "PHP 8.6 is out (19 November 2026): partial function application, clamp(), readonly defaults, what breaks, Laravel support and an upgrade checklist.",
     content: `## The short version
 
-PHP 8.6 is scheduled for general availability on 19 November 2026. RC5, the last release candidate, shipped on 5 November, and the announcement expects the stable release in about two weeks, so the feature list is frozen. This is the right moment to test against it, not to run it in production.
+PHP 8.6.0 was released on 19 November 2026, a week after RC7, the last release candidate. Laravel 13 supports it from 13.44.0 (24 November). It is a good choice for new projects now; on an existing app, upgrade once your key packages accept 8.6, and keep the previous runtime one deploy away.
 
-One thing matters more than 8.6 itself: on 21 October the PHP project shipped out-of-cycle security releases for two critical remote code execution bugs. If your servers run PHP and are not on 8.5.12, 8.4.27, 8.3.36 or 8.2.35 or newer, patch those first (details below).
+One thing matters more than 8.6 itself: the PHP project shipped two rounds of security releases this autumn, on 21 October and again on 19 November, the day 8.6 came out. If your servers run PHP and are not on 8.5.13, 8.4.28, 8.3.37 or 8.2.36 or newer, patch those first (details below).
 
 For a Laravel developer the release comes down to three things:
 
@@ -674,10 +674,11 @@ These dates come from the official PHP 8.6 release schedule.
 | RC2 (RC1 was skipped) | 24 September 2026 |
 | RC3 | 8 October 2026 |
 | RC4 (includes the security fixes) | 21 October 2026 |
-| RC5 (last release candidate) | 5 November 2026 |
-| General availability (planned) | 19 November 2026 |
+| RC5 | 5 November 2026 |
+| RC7 (last release candidate) | 12 November 2026 |
+| General availability (8.6.0) | 19 November 2026 |
 
-The RC announcements say release candidates are not for production, so put them in CI and on staging.
+Now that 8.6.0 is out, move any CI job still on an RC image to 8.6.0 and make it required once it passes.
 
 ## Partial function application
 
@@ -809,13 +810,19 @@ Laravel can collect these: the default \`config/logging.php\` sends deprecations
 
 ## Patch your current PHP first
 
-On 21 October 2026 the PHP project released 8.5.12, 8.4.27, 8.3.36 and 8.2.35 to fix two critical vulnerabilities that can allow unauthenticated remote code execution: CVE-2026-109618 and CVE-2026-109619. The advisory says all web SAPIs are affected (PHP-FPM, Apache \`mod_php\`, \`php-cgi\`, FrankenPHP and LiteSpeed), that \`mod_php\` is the highest risk, and that updating is the only complete fix. RC4 of PHP 8.6 carries the same fixes, so older 8.6 builds should be replaced.
+On 19 November 2026, alongside 8.6.0, the PHP project released 8.5.13, 8.4.28, 8.3.37 and 8.2.36 as security releases. The advance notice rated the worst issues CRITICAL and said they need a non-default configuration or an uncommon setup. The 8.5.13 changelog lists fixes in the session extension, PHP-FPM (including request smuggling through an unread request body), CGI, Phar, SOAP, DOM and the core engine. Update every server, even if you are not moving to 8.6.
+
+The round before that was more urgent. On 21 October 2026 the PHP project released 8.5.12, 8.4.27, 8.3.36 and 8.2.35 to fix two critical vulnerabilities that can allow unauthenticated remote code execution: CVE-2026-109618 and CVE-2026-109619. The advisory says all web SAPIs are affected (PHP-FPM, Apache \`mod_php\`, \`php-cgi\`, FrankenPHP and LiteSpeed), that \`mod_php\` is the highest risk, and that updating is the only complete fix. If you tested an 8.6 release candidate on a server, replace it with 8.6.0.
 
 If you cannot update today, the advisory lists partial mitigations, such as setting \`session.upload_progress.enabled=0\` in \`php.ini\` or the FPM pool (not with \`ini_set()\`) and limiting request sizes at the web server. Treat them as a stopgap and read the [official advisory](https://www.php.net/archive/2026.php) for the exact settings. PHP 8.1 and older no longer get fixes from the project, so check with your distribution or move up.
 
 ## Does Laravel support PHP 8.6?
 
-Not officially yet, as far as I can verify. Laravel 13's \`composer.json\` requires \`"php": "^8.3"\` and Laravel 12's requires \`^8.2\`, with no upper bound, so Composer will install either on 8.6. But as I write, the 13.x branch's CI tests PHP 8.3, 8.4 and 8.5 only. Wait for the framework to list 8.6 before you run it in production, and check every package: some pin an upper PHP bound. Composer will tell you which:
+Laravel 13 does, from 13.44.0. The pull request "[13.x] Supports for PHP 8.6" was merged on 20 November and shipped in 13.44.0 on 24 November 2026, and the 13.x test suite now runs on PHP 8.6. Run \`composer update laravel/framework\` to get at least that version before you switch runtimes.
+
+Laravel 12 is different. Its \`composer.json\` requires \`"php": "^8.2"\` with no upper bound, so Composer will install it on 8.6, but the 12.x branch's CI still tests PHP 8.2 to 8.4 only. If you want 8.6 in production, upgrade the framework to 13 first.
+
+Either way, check every package: some pin an upper PHP bound. Composer will tell you which:
 
 \`\`\`shell
 composer prohibits php 8.6
@@ -826,8 +833,8 @@ If you are still on PHP 8.2, the urgent move is not 8.6. PHP 8.2's security supp
 ## Upgrade checklist
 
 1. **Know your starting point.** On PHP 8.2, move to 8.4 or 8.5 first.
-2. **Confirm you are on a patched release** (8.5.12, 8.4.27, 8.3.36 or 8.2.35 or newer).
-3. **Add an 8.6 RC job to CI**, allowed to fail, so you see problems weeks before GA.
+2. **Confirm you are on a patched release** (8.5.13, 8.4.28, 8.3.37 or 8.2.36 or newer).
+3. **Add an 8.6 job to CI**, allowed to fail at first, then required once it passes. On Laravel 13, update to 13.44.0 or later first.
 4. **Run \`composer prohibits php 8.6\`** and list the packages that block you.
 5. **Turn on deprecation logging** on staging with \`LOG_DEPRECATIONS_CHANNEL\`.
 6. **Grep for name clashes**: global \`function clamp(\`, a global \`SortDirection\` class, and \`let\`, \`is\` or \`_\` used as class, function or constant names (now deprecated).
@@ -835,7 +842,7 @@ If you are still on PHP 8.2, the urgent move is not 8.6. PHP 8.2's security supp
 8. **Check non-Laravel session code** and anything that relies on cross-site POST requests.
 9. **Check worker supervision** for assumptions about exit codes.
 10. **Update static analysis and code style tools** before you use \`?\` placeholders, or they may fail to parse your code.
-11. **Ship the PHP bump on its own**, after GA and after your framework and packages confirm support, with the previous runtime one deploy away.
+11. **Ship the PHP bump on its own**, once your framework and packages confirm support, with the previous runtime one deploy away.
 
 New code, such as a [Laravel AI SDK](/blog/laravel-ai-sdk-agents-tools-semantic-search) feature or a [Laravel MCP server](/blog/laravel-mcp-server), is a good place to try PFA and pipes first.
 
