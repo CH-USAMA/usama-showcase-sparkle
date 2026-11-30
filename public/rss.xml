@@ -181,7 +181,7 @@
       <link>https://www.chaudharyusama.com/blog/asterisk-laravel-voip-call-center</link>
       <guid isPermaLink="true">https://www.chaudharyusama.com/blog/asterisk-laravel-voip-call-center</guid>
       <pubDate>Sun, 10 Aug 2025 10:00:00 GMT</pubDate>
-      <description>How I integrated Asterisk with Laravel to build Solutions Zilla: a real-time call center portal with live agent monitoring, routing and CDR analytics.</description>
+      <description>Connect Asterisk to Laravel for a call center: AGI for routing, AMI events for a live agent dashboard and queued CDR sync to the CRM, with working code.</description>
     </item>
     <item>
       <title>Vibe Coding in 2025: How I Build Apps 10x Faster with Claude, Lovable &amp; Cursor</title>

@@ -2575,46 +2575,231 @@ For most web applications, **PHP + MySQL** remains the most cost-effective, scal
     title: "Asterisk + Laravel: Building a Real-Time VoIP Call Center from Scratch",
     seo_title: "Asterisk + Laravel: Building a Real-Time VoIP Call Center",
     slug: "asterisk-laravel-voip-call-center",
-    excerpt: "How I integrated Asterisk with Laravel to build Solutions Zilla: a real-time call center portal with live agent monitoring, routing and CDR analytics.",
-    content: `## The Challenge
+    excerpt: "Connect Asterisk to Laravel for a call center: AGI for routing, AMI events for a live agent dashboard and queued CDR sync to the CRM, with working code.",
+    content: `## The short version
 
-Most call center software is expensive, locked-in, and hard to customize. So I built one from scratch using **Asterisk**, **Laravel**, and **WebSockets**.
+Asterisk moves the audio; Laravel makes the decisions and keeps the records. You connect them through three interfaces, each with its own job:
 
-## The Architecture
+- **AGI** (Asterisk Gateway Interface) runs your code in the middle of a call, so Laravel can decide where the call goes.
+- **AMI** (Asterisk Manager Interface) streams events out of Asterisk, which is how a live agent dashboard knows who is ringing, talking or idle.
+- **CDRs** (call detail records) land in a database table that Laravel syncs to the CRM through queued jobs, away from the call path.
+
+That is the shape of the Solutions Zilla call portal I built for a BPO with more than forty agents on inbound and outbound calls: Asterisk, a Laravel backend, Redis for live state and a React dashboard over WebSockets. This guide walks through each piece, with the code patterns and the mistakes worth avoiding.
+
+## The architecture
 
 \`\`\`
-SIP Trunk → Asterisk PBX → AMI/ARI → Laravel API → WebSocket → React Dashboard
+SIP trunk ──► Asterisk
+                 ├── AGI ─────────► Laravel routing (which queue, which agent)
+                 ├── AMI events ──► listener ──► Redis ──► Reverb ──► dashboard
+                 └── CDR rows ────► MySQL ──► queued jobs ──► CRM
 \`\`\`
 
-### Asterisk Manager Interface (AMI)
+The rule behind it: **Asterisk never waits on anything slow**. A routing decision gets a hard timeout and a default. Dashboard updates and CRM writes happen after the fact, from events and records, so a slow CRM API or a restarting web server never drops a call.
 
-Laravel listens to AMI events in real time:
+## AGI, AMI or ARI: which interface for what
+
+| Interface | What it is | Direction | Use it for |
+|---|---|---|---|
+| AGI / FastAGI | A script (or a network service) the dialplan calls during a call | Asterisk asks, your code answers | Routing decisions, IVR lookups, setting channel variables |
+| AMI | A TCP socket (port 5038) streaming events and accepting actions | Both ways, for the whole server | Live dashboards, click-to-call (\`Originate\`), queue and agent monitoring |
+| ARI | A REST API plus a WebSocket that hands whole calls to your app (Stasis) | Your app controls the call | Building your own call control from scratch, such as conferencing or custom dialers |
+
+Most Laravel call centers need AGI and AMI. ARI is the better choice when you want your application, not the dialplan, to own every step of a call, but it needs a long-running WebSocket client, which suits a dedicated worker better than a request-and-response Laravel app.
+
+All of this works the same on Asterisk 22 and the new [Asterisk 24 LTS](/blog/asterisk-24-lts-upgrade-guide). On anything from Asterisk 21 onwards, use PJSIP: \`chan_sip\` has been removed. The free [PJSIP config generator](/tools/pjsip-config-generator) writes a starting \`pjsip.conf\` for a trunk and extensions.
+
+## Step 1: routing decisions with AGI
+
+Older systems I have maintained put the whole routing logic in a PHP AGI script per call that queried MySQL directly. It works, but the rules end up copied across script versions, and nobody can test them. Keep the AGI layer thin and let Laravel own the rules.
+
+The dialplan calls the AGI, then acts on the variables it sets:
+
+\`\`\`ini
+[from-trunk]
+exten => _X.,1,NoOp(Inbound call from \${CALLERID(num)})
+ same => n,AGI(route.php)
+ same => n,Queue(\${ROUTE_QUEUE},t,,,\${ROUTE_TIMEOUT})
+ same => n,Voicemail(100@default,u)
+ same => n,Hangup()
+\`\`\`
+
+The AGI script (here with the widely used phpagi library) asks Laravel over HTTP and always falls back to a default, so a slow or failed request never strands the caller:
 
 \`\`\`php
-$ami = new AMIClient('127.0.0.1', 5038);
-$ami->on('Newchannel', function ($event) {
-    broadcast(new CallStarted($event['CallerIDNum'], $event['Channel']));
+#!/usr/bin/env php
+<?php
+require __DIR__ . '/phpagi.php';
+
+$agi = new AGI();
+$query = http_build_query([
+    'caller' => $agi->request['agi_callerid'],
+    'did' => $agi->request['agi_extension'],
+]);
+
+$context = stream_context_create(['http' => ['timeout' => 1.5]]);
+$body = @file_get_contents("http://127.0.0.1:8000/internal/route?{$query}", false, $context);
+$route = $body ? json_decode($body, true) : null;
+
+$agi->set_variable('ROUTE_QUEUE', $route['queue'] ?? 'general');
+$agi->set_variable('ROUTE_TIMEOUT', (string) ($route['timeout'] ?? 30));
+\`\`\`
+
+On the Laravel side, the rules are ordinary, testable code:
+
+\`\`\`php
+Route::get('/internal/route', function (Request $request) {
+    $lead = Lead::firstWhere('phone', $request->query('caller'));
+
+    $queue = match (true) {
+        $lead?->status === 'customer' => 'support',
+        $lead?->language === 'ur' => 'sales-urdu',
+        $lead !== null => 'sales',
+        default => 'general',
+    };
+
+    return ['queue' => $queue, 'timeout' => 45];
 });
 \`\`\`
 
-### Live Agent Dashboard
+Only the Asterisk host should reach that endpoint: bind it to localhost or a private network, or check the source address in a middleware. If PHP start-up time per call starts to matter at high volume, move the same logic to FastAGI (\`AGI(agi://127.0.0.1:4573/route)\`), where one long-running process answers every call.
 
-Every agent state change (ringing, talking, idle, wrap-up) is pushed to the React dashboard via Laravel Reverb WebSockets, so supervisors see what's happening *as it happens*.
+## Step 2: a live agent dashboard from AMI events
 
-## What I Learned
+Supervisors need to see the floor as it changes: who is ringing, who is on a call, how many callers are waiting. AMI sends all of that as events. A long-running Artisan command holds the socket, keeps the current state in Redis and broadcasts changes through Laravel Reverb.
 
-- **AMI is noisy**, filter aggressively or you'll drown in events
-- **Always queue CDR writes**, never block the call flow
-- **Use ARI for new builds**, AMI is legacy but still reliable
-- **Audio quality wins clients**, codec choice matters more than UI polish
+First, give the AMI user only what it needs in \`manager.conf\`. The \`call\` and \`agent\` classes cover queue and channel events:
 
-If you are weighing a self-hosted Asterisk setup like this against a cloud platform, the [Twilio vs Asterisk cost calculator](/tools/call-center-cost-calculator) shows where the two monthly bills cross for your call volume.
+\`\`\`ini
+[dashboard]
+secret = use-a-long-random-secret
+deny = 0.0.0.0/0.0.0.0
+permit = 127.0.0.1/255.255.255.255
+read = call,agent
+write = originate
+\`\`\`
 
-## Real Impact
+Then the listener. AMI speaks plain text: each event is a block of \`Key: Value\` lines ending with a blank line.
 
-The Solutions Zilla portal handles thousands of calls per day with sub-second dashboard updates and full CDR analytics, all on a single mid-tier server.
+\`\`\`php
+class ListenToAmi extends Command
+{
+    protected $signature = 'ami:listen';
 
-**Telephony is one of the most underrated areas where Laravel shines.**`,
+    public function handle(): int
+    {
+        $socket = stream_socket_client('tcp://127.0.0.1:5038', $errno, $error, 5);
+        if (! $socket) {
+            $this->error("AMI connection failed: {$error}");
+            return self::FAILURE;
+        }
+
+        fwrite($socket, "Action: Login\\r\\nUsername: dashboard\\r\\nSecret: "
+            . config('services.ami.secret') . "\\r\\nEvents: call,agent\\r\\n\\r\\n");
+
+        $event = [];
+        while (($line = fgets($socket)) !== false) {
+            $line = rtrim($line, "\\r\\n");
+            if ($line === '') {
+                $this->handleEvent($event);
+                $event = [];
+                continue;
+            }
+            [$key, $value] = array_pad(explode(': ', $line, 2), 2, '');
+            $event[$key] = $value;
+        }
+
+        return self::FAILURE; // the socket closed; Supervisor restarts the command
+    }
+
+    private function handleEvent(array $event): void
+    {
+        match ($event['Event'] ?? null) {
+            'QueueMemberStatus' => $this->agentChanged($event),
+            'QueueCallerJoin', 'QueueCallerLeave' => $this->queueChanged($event),
+            default => null,
+        };
+    }
+
+    private function agentChanged(array $event): void
+    {
+        Redis::hset('agents', $event['Interface'], $event['Status']);
+        broadcast(new AgentStateChanged($event['Interface'], (int) $event['Status'], $event['Paused'] === '1'));
+    }
+
+    private function queueChanged(array $event): void
+    {
+        Redis::hset('queues', $event['Queue'], $event['Count']);
+        broadcast(new QueueDepthChanged($event['Queue'], (int) $event['Count']));
+    }
+}
+\`\`\`
+
+\`Status\` in \`QueueMemberStatus\` is an Asterisk device state: 1 is not in use, 2 in use, 6 ringing and 8 on hold, among others. Map it to the labels your supervisors use. Run the command under Supervisor with \`autorestart=true\`, so a dropped AMI connection or an Asterisk restart costs a few seconds, not the dashboard. When a supervisor opens the page, load the current state from Redis first, then apply the live events on top.
+
+## Step 3: CDRs and CRM sync, off the call path
+
+Every call produces a CDR. Let Asterisk write CDRs straight into a database table (the \`cdr_adaptive_odbc\` module does this for MySQL), then have Laravel pick up new rows on a schedule and push them to the CRM through queued jobs:
+
+\`\`\`php
+class SyncCallToCrm implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 8;
+
+    public function __construct(public string $uniqueId) {}
+
+    public function backoff(): array
+    {
+        return [10, 30, 120, 600];
+    }
+
+    public function handle(CrmClient $crm): void
+    {
+        $call = CallRecord::where('uniqueid', $this->uniqueId)->firstOrFail();
+        $crm->logCall($call->src, $call->dst, $call->billsec, $call->disposition);
+        $call->update(['synced_at' => now()]);
+    }
+}
+\`\`\`
+
+With retries and backoff, a CRM outage delays the sync instead of losing the record. Group the legs of one call by \`linkedid\`, not \`uniqueid\`: a call that is transferred or that rings several agents creates several CDRs, and \`linkedid\` ties them together.
+
+## What I learned
+
+- **AMI is noisy.** Restrict the user's \`read\` classes and ignore everything you do not handle, or the listener spends its time parsing events nobody needs.
+- **Never block the call flow.** Any HTTP call from the dialplan gets a short timeout and a default route. CDR and CRM writes happen afterwards, through the queue.
+- **Keep routing rules out of the dialplan.** A rule in Laravel can be tested and reviewed; a rule edited in \`extensions.conf\` on the production box at midnight cannot.
+- **Restart cleanly, not perfectly.** Long-running listeners will lose their socket. Design for "reconnect and reload state from Redis" rather than trying to never disconnect.
+- **Audio quality wins clients.** Codec choice, trunk quality and jitter matter more to a call center than the dashboard's colour scheme.
+- **Use ARI for new builds that need full call control.** AMI is older but still reliable for monitoring and click-to-call.
+
+## Results at Solutions Zilla
+
+Before the portal, calls were routed by hand, supervisors had no live view of agent state and leads were lost between the dialer and the CRM. With routing in Laravel, live state in Redis and CRM sync through queued jobs, supervisors see queue and agent changes as they happen instead of in a next-day report, lead loss between the dialer and the CRM dropped to near zero, and the platform handles thousands of calls a day on a single mid-tier server. The [project page](/project/4) has the full write-up.
+
+## Questions people ask
+
+### Can Laravel connect to Asterisk directly?
+
+Yes. Laravel talks to Asterisk over AMI (a TCP socket for events and actions), receives AGI requests during calls and reads CDRs from the database. You do not need a commercial middleware layer.
+
+### Should I use AMI or ARI with Laravel?
+
+Use AMI for dashboards, monitoring and click-to-call, and AGI for routing decisions. Choose ARI when your application must control every step of a call, and run its WebSocket client as a dedicated worker.
+
+### Do I need FreePBX?
+
+No. FreePBX is a web interface on top of Asterisk that suits smaller phone systems managed by non-developers. For a call center whose rules live in Laravel, plain Asterisk configuration files kept in version control are easier to reason about.
+
+### Is self-hosted Asterisk cheaper than Twilio?
+
+It depends on volume. Hosted platforms are usually cheaper at low minute counts once engineering time is included; self-hosted Asterisk on your own SIP trunks wins as volume grows, especially with a dialer. The [call center cost calculator](/tools/call-center-cost-calculator) shows where the two bills cross for your numbers, and the [Asterisk vs Twilio cost breakdown](/blog/asterisk-vs-twilio-cost-breakdown) explains the assumptions.
+
+## Need a call center built?
+
+I build Asterisk call platforms with Laravel backends: dialers, IVRs, live dashboards and CRM sync. See [VoIP and Asterisk development](/services/voip-asterisk), or email devusamaworks@gmail.com or WhatsApp +92 303 8004684 for a free 30-minute call. If you want an AI agent answering the phones too, read [AI voice agents on Asterisk](/blog/ai-voice-agents-asterisk).`,
     featured_image: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&h=400&fit=crop",
     published_at: "2025-08-10T10:00:00Z",
     author: "Usama Munawar",
