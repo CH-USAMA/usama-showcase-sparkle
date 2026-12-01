@@ -63,7 +63,7 @@ export const servicesData: Service[] = [
       {
         id: "laravel-upgrades",
         heading: "Laravel and PHP upgrades, quoted up front",
-        body: "PHP 8.2 stops getting security fixes on 31 December 2026, and every Laravel major version you skip makes the next jump bigger. Start with a free 30-minute call: I look at your versions, packages and tests, then quote a fixed price for an agreed scope, so you know the cost before any work starts. A typical upgrade covers:",
+        body: "PHP 8.2 stops getting security fixes on 31 December 2026, and every Laravel major version you skip makes the next jump bigger. Start with a free 30-minute call: I look at your versions, packages and tests, then quote a fixed price for an agreed scope, so you know the cost before any work starts. A one-version upgrade starts from $800. A typical upgrade covers:",
         bullets: [
           "Laravel 10, 11 or 12 to Laravel 13, one major version at a time, with the test suite green at each step",
           "PHP 8.2 or 8.3 to 8.4, 8.5 or 8.6, with deprecation logging on staging and blocking packages replaced or patched",
@@ -99,7 +99,7 @@ export const servicesData: Service[] = [
       },
       {
         q: "How much does a Laravel or PHP upgrade cost?",
-        a: "It depends on how many versions you are jumping, how many packages need replacing and how much of the app is covered by tests. After a free 30-minute call I quote a fixed price for an agreed scope, so the number does not grow while the work is under way.",
+        a: "Upgrading one Laravel major version, or one PHP version, starts from $800 for a typical app. The price goes up with how many versions you are jumping, how many packages need replacing and how little of the app is covered by tests. After a free 30-minute call I quote a fixed price for an agreed scope, so the number does not grow while the work is under way.",
       },
     ],
   },
@@ -134,7 +134,7 @@ export const servicesData: Service[] = [
       {
         id: "asterisk-upgrades",
         heading: "Asterisk upgrades and fixes, quoted up front",
-        body: "If your PBX or call center runs on an Asterisk version that is out of support, or on a server nobody wants to touch, start with a free 30-minute call. I look at what you run, then quote a fixed price for an agreed scope, so you know the cost before any work starts. Most jobs are one of these:",
+        body: "If your PBX or call center runs on an Asterisk version that is out of support, or on a server nobody wants to touch, start with a free 30-minute call. I look at what you run, then quote a fixed price for an agreed scope, so you know the cost before any work starts. Upgrades of a single server start from $600 and fixes from $250. Most jobs are one of these:",
         bullets: [
           "Upgrade to Asterisk 22 or 24 LTS, including the move from chan_sip to PJSIP, tested on a copy first with a rollback plan",
           "A review of a dialplan, queues and trunks someone else built, with a written list of risks and what to fix first",
@@ -166,7 +166,7 @@ export const servicesData: Service[] = [
       },
       {
         q: "How much does an Asterisk upgrade cost?",
-        a: "It depends on the version gap, how many custom dialplan pieces and modules you rely on, and whether chan_sip has to move to PJSIP. After a free 30-minute call I quote a fixed price for an agreed scope, so the number does not grow while the work is under way.",
+        a: "An upgrade of a single Asterisk server starts from $600, and a fix for one problem, such as one-way audio or a failing trunk, from $250. The price goes up with the version gap, how many custom dialplan pieces and modules you rely on, and whether chan_sip has to move to PJSIP. After a free 30-minute call I quote a fixed price for an agreed scope, so the number does not grow while the work is under way.",
       },
       {
         q: "Do you handle compliance requirements?",
@@ -218,7 +218,7 @@ export const servicesData: Service[] = [
     faqs: [
       {
         q: "How long does a typical automation project take?",
-        a: "A single well-defined workflow is usually a few days. A back-office automation program covering several processes with monitoring and handover is typically two to four weeks.",
+        a: "A single well-defined workflow is usually a few days, and starts from $500. A back-office automation program covering several processes with monitoring and handover is typically two to four weeks.",
       },
       {
         q: "Can you host n8n for us?",

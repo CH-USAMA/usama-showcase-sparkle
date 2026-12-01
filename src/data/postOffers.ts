@@ -25,7 +25,7 @@ export const POST_OFFERS: PostOffer[] = [
     tags: ["Asterisk", "VoIP"],
     eyebrow: "Asterisk & VoIP help",
     title: "Rather have this done for you?",
-    text: "I upgrade, fix and build Asterisk systems for call centers and businesses. Tell me what you run today, and after a free 30-minute call you get a fixed quote before any work starts.",
+    text: "I upgrade, fix and build Asterisk systems for call centers and businesses. Upgrades of a single server start from $600 and fixes from $250. Tell me what you run today, and after a free 30-minute call you get a fixed quote before any work starts.",
     points: [
       "Upgrades to Asterisk 22 or 24 LTS, chan_sip to PJSIP, with a rollback plan",
       "Fixes for one-way audio, dropped registrations and failing trunks",
@@ -39,7 +39,7 @@ export const POST_OFFERS: PostOffer[] = [
     tags: ["n8n", "AI Automation", "Make.com"],
     eyebrow: "Workflow automation",
     title: "Rather have this automated for you?",
-    text: "I build n8n workflows and custom pipelines that take repetitive back-office work off your team, with retries, alerts and a log of every run. Tell me which task eats your hours, and after a free 30-minute call you get a fixed quote before any work starts.",
+    text: "I build n8n workflows and custom pipelines that take repetitive back-office work off your team, with retries, alerts and a log of every run. A single workflow starts from $500. Tell me which task eats your hours, and after a free 30-minute call you get a fixed quote before any work starts.",
     points: [
       "Lead follow-up and routing between forms, CRM, email and WhatsApp",
       "Invoices, reports and data syncs that run on their own, on schedule",
@@ -53,7 +53,7 @@ export const POST_OFFERS: PostOffer[] = [
     tags: ["PHP 8.6", "PHP 8.5", "Laravel 13"],
     eyebrow: "Laravel & PHP upgrades",
     title: "Rather have your upgrade done for you?",
-    text: "I upgrade production Laravel apps and their PHP version, one step at a time with the tests green at each step. PHP 8.2 stops getting security fixes on 31 December 2026. After a free 30-minute call you get a fixed quote before any work starts.",
+    text: "I upgrade production Laravel apps and their PHP version, one step at a time with the tests green at each step. PHP 8.2 stops getting security fixes on 31 December 2026. A one-version upgrade starts from $800, and after a free 30-minute call you get a fixed quote before any work starts.",
     points: [
       "Laravel 10, 11 or 12 to Laravel 13, one major version at a time",
       "PHP 8.2 or 8.3 to 8.4, 8.5 or 8.6, with blocking packages replaced or patched",
@@ -67,7 +67,7 @@ export const POST_OFFERS: PostOffer[] = [
     tags: ["Laravel", "PHP"],
     eyebrow: "Laravel development",
     title: "Need a Laravel developer for this?",
-    text: "I build and rescue Laravel applications that carry real traffic and real money. Tell me what you are building or what is going wrong, and after a free 30-minute call you get a clear next step and a quote.",
+    text: "I build and rescue Laravel applications that carry real traffic and real money. Scoped work starts from $1,500. Tell me what you are building or what is going wrong, and after a free 30-minute call you get a clear next step and a quote.",
     points: [
       "New SaaS backends: multi-tenant, billing, roles and APIs",
       "Slow or inherited Laravel apps made fast and maintainable",
