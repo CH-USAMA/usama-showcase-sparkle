@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
-import { assistantService, servicesData } from "../src/data/services";
+import { assistantService, servicesData, upgradeServices } from "../src/data/services";
 import { TOOL_SLUGS, toolsIn } from "../src/data/tools";
 import toolsEn from "../src/i18n/tools/en";
 import { LOCALES, toolsPath } from "../src/lib/locale";
@@ -51,6 +51,8 @@ const staticEntries: SitemapEntry[] = [
   { path: "/laravel-scaling-checklist", changefreq: "monthly", priority: "0.8" },
   { path: "/learn-ai", changefreq: "monthly", priority: "0.8" },
   { path: "/virtual-assistant", changefreq: "monthly", priority: "0.7" },
+  { path: "/asterisk-upgrade-service", changefreq: "monthly", priority: "0.8" },
+  { path: "/laravel-upgrade-service", changefreq: "monthly", priority: "0.8" },
   // /tools in every language; the pages link to each other with hreflang.
   ...LOCALES.flatMap((l) => [
     { path: toolsPath(l), changefreq: "monthly" as const, priority: l === "en" ? "0.8" : "0.7" },
@@ -187,6 +189,7 @@ function generateLlms() {
     "## Services",
     "",
     ...serviceLines,
+    ...upgradeServices.map((sv) => line(sv.name, sv.path!, sv.metaDescription)),
     "",
     "## Projects",
     "",

@@ -32,7 +32,7 @@ import remarkGfm from "remark-gfm";
 import type { BlogPost, ProjectEntry } from "../src/data/types";
 import { projectShareImage } from "../src/lib/content/shareImage";
 import { safeHref } from "../src/lib/url";
-import { assistantService, servicePath, servicesData } from "../src/data/services";
+import { servicePath, servicesData, sideServices } from "../src/data/services";
 import { CAPABILITIES } from "../src/data/capabilities";
 import { LEARN_AI_DESCRIPTION, LEARN_AI_TITLE } from "../src/data/learnAI";
 import { toolsIn } from "../src/data/tools";
@@ -328,7 +328,7 @@ const projectRoutes: Route[] = projects
     };
   });
 
-const serviceRoutes: Route[] = [...servicesData, assistantService].map((s) => ({
+const serviceRoutes: Route[] = [...servicesData, ...sideServices].map((s) => ({
   path: servicePath(s),
   title: s.metaTitle,
   description: s.metaDescription,

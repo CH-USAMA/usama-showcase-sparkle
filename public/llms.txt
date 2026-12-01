@@ -57,6 +57,8 @@
 - [AI Integration](https://www.chaudharyusama.com/services/ai-integration): Practical AI integration: RAG over your data, LLM support and agent workflows, streaming APIs, cost control and evaluation, wired into Laravel backends.
 - [Idea to Launch (MVP)](https://www.chaudharyusama.com/services/mvp-development): Turn an idea into a working web or mobile app in weeks. AI-assisted MVP development with real auth, payments and deployment, reviewed by a senior engineer.
 - [Small Business Websites](https://www.chaudharyusama.com/services/small-business-websites): Websites, online shops and booking sites for small businesses, built to be found locally. Live client sites in South Africa, Ireland and Pakistan.
+- [Asterisk Upgrade Service](https://www.chaudharyusama.com/asterisk-upgrade-service): Fixed-price Asterisk upgrades to 22 or 24 LTS, including chan_sip to PJSIP and Macro to Gosub, tested on a copy with a rollback plan. From $600.
+- [Laravel Upgrade Service](https://www.chaudharyusama.com/laravel-upgrade-service): Fixed-price upgrades of production Laravel apps to Laravel 13 and current PHP, one version at a time with tests green. PHP 8.2 support ends 31 Dec 2026.
 
 ## Projects
 

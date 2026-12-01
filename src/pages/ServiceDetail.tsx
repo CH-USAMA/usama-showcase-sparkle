@@ -32,6 +32,8 @@ const WORK_FILTER: Record<string, string> = {
   "ai-integration": "ai",
   "mvp-development": "platform",
   "small-business-websites": "web",
+  "asterisk-upgrade": "platform",
+  "laravel-upgrade": "platform",
 };
 
 /** `side` names a side offer with its own route (/virtual-assistant). */
@@ -187,6 +189,15 @@ const ServiceDetail = ({ side }: { side?: string }) => {
                           </li>
                         ))}
                       </ul>
+                    )}
+                    {s.link && (
+                      <Link
+                        to={s.link.to}
+                        className="mt-6 inline-flex min-h-10 items-center gap-1.5 font-inter text-sm font-medium text-foreground underline-offset-4 transition-colors duration-standard hover:text-primary hover:underline"
+                      >
+                        {s.link.label}
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
                     )}
                   </section>
                 </Reveal>

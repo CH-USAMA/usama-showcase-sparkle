@@ -47,7 +47,7 @@ export function preloadRoute(pathname: string): Promise<unknown> {
   if (p === "/blog") return load(Blog, TrendingRepos, Footer);
   if (/^\/blog\/[^/]+$/.test(p)) return load(BlogPost, BlogRecommendations, FinalCTA, Footer);
   if (p === "/services") return load(Services, TechMatrix, FinalCTA, Footer);
-  if (/^\/services\/[^/]+$/.test(p) || p === "/virtual-assistant") return load(ServiceDetail, FinalCTA, Footer);
+  if (/^\/services\/[^/]+$/.test(p) || p === "/virtual-assistant" || p === "/asterisk-upgrade-service" || p === "/laravel-upgrade-service") return load(ServiceDetail, FinalCTA, Footer);
   if (p === "/book") return load(Book);
   if (p === "/laravel-scaling-checklist") return load(Checklist);
   if (p === "/learn-ai") return load(LearnAI);
