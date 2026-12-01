@@ -61,6 +61,17 @@ export const servicesData: Service[] = [
         ],
       },
       {
+        id: "laravel-upgrades",
+        heading: "Laravel and PHP upgrades, quoted up front",
+        body: "PHP 8.2 stops getting security fixes on 31 December 2026, and every Laravel major version you skip makes the next jump bigger. Start with a free 30-minute call: I look at your versions, packages and tests, then quote a fixed price for an agreed scope, so you know the cost before any work starts. A typical upgrade covers:",
+        bullets: [
+          "Laravel 10, 11 or 12 to Laravel 13, one major version at a time, with the test suite green at each step",
+          "PHP 8.2 or 8.3 to 8.4, 8.5 or 8.6, with deprecation logging on staging and blocking packages replaced or patched",
+          "Tests added around the critical paths (sign-in, payments, key workflows) before any version changes, if the app has few",
+          "A CI job that runs your tests on the new PHP version, and a deploy that keeps the previous runtime one step away",
+        ],
+      },
+      {
         heading: "How the architecture is set up",
         body: "Controllers stay thin. Business rules live in dedicated action or service classes so they can be tested without booting HTTP. Database access goes through query objects or repositories where the query is non-trivial, and every write path that touches money or external systems is idempotent. Caching is layered: Redis for hot reads, tagged invalidation on write, and database indexes designed from the actual slow query log rather than guesses.",
       },
@@ -85,6 +96,10 @@ export const servicesData: Service[] = [
       {
         q: "What Laravel versions do you work with?",
         a: "Current LTS and latest stable versions for new builds. For legacy applications I have upgraded projects from Laravel 5.x forward, step by step, keeping the app deployable at each stage.",
+      },
+      {
+        q: "How much does a Laravel or PHP upgrade cost?",
+        a: "It depends on how many versions you are jumping, how many packages need replacing and how much of the app is covered by tests. After a free 30-minute call I quote a fixed price for an agreed scope, so the number does not grow while the work is under way.",
       },
     ],
   },

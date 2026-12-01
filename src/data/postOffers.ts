@@ -34,6 +34,34 @@ export const POST_OFFERS: PostOffer[] = [
     service: { to: "/services/voip-asterisk#asterisk-upgrades", label: "See what is included" },
     whatsapp: "Hi Usama, I need help with our Asterisk system",
   },
+  {
+    id: "laravel-upgrade",
+    tags: ["PHP 8.6", "PHP 8.5", "Laravel 13"],
+    eyebrow: "Laravel & PHP upgrades",
+    title: "Rather have your upgrade done for you?",
+    text: "I upgrade production Laravel apps and their PHP version, one step at a time with the tests green at each step. PHP 8.2 stops getting security fixes on 31 December 2026. After a free 30-minute call you get a fixed quote before any work starts.",
+    points: [
+      "Laravel 10, 11 or 12 to Laravel 13, one major version at a time",
+      "PHP 8.2 or 8.3 to 8.4, 8.5 or 8.6, with blocking packages replaced or patched",
+      "Tests added around sign-in, payments and key workflows first, if the app has few",
+    ],
+    service: { to: "/services/laravel-development#laravel-upgrades", label: "See what is included" },
+    whatsapp: "Hi Usama, I need help upgrading our Laravel app",
+  },
+  {
+    id: "laravel",
+    tags: ["Laravel", "PHP"],
+    eyebrow: "Laravel development",
+    title: "Need a Laravel developer for this?",
+    text: "I build and rescue Laravel applications that carry real traffic and real money. Tell me what you are building or what is going wrong, and after a free 30-minute call you get a clear next step and a quote.",
+    points: [
+      "New SaaS backends: multi-tenant, billing, roles and APIs",
+      "Slow or inherited Laravel apps made fast and maintainable",
+      "Upgrades to Laravel 13 and current PHP versions",
+    ],
+    service: { to: "/services/laravel-development", label: "See the Laravel service" },
+    whatsapp: "Hi Usama, I need help with a Laravel project",
+  },
 ];
 
 export const offerForTags = (tags: string[] = []) =>
