@@ -35,6 +35,20 @@ export const POST_OFFERS: PostOffer[] = [
     whatsapp: "Hi Usama, I need help with our Asterisk system",
   },
   {
+    id: "automation",
+    tags: ["n8n", "AI Automation", "Make.com"],
+    eyebrow: "Workflow automation",
+    title: "Rather have this automated for you?",
+    text: "I build n8n workflows and custom pipelines that take repetitive back-office work off your team, with retries, alerts and a log of every run. Tell me which task eats your hours, and after a free 30-minute call you get a fixed quote before any work starts.",
+    points: [
+      "Lead follow-up and routing between forms, CRM, email and WhatsApp",
+      "Invoices, reports and data syncs that run on their own, on schedule",
+      "Self-hosted n8n on your own server, with backups and no vendor lock-in",
+    ],
+    service: { to: "/services/automation-n8n", label: "See the automation service" },
+    whatsapp: "Hi Usama, I want to automate part of our work",
+  },
+  {
     id: "laravel-upgrade",
     tags: ["PHP 8.6", "PHP 8.5", "Laravel 13"],
     eyebrow: "Laravel & PHP upgrades",
