@@ -31,7 +31,7 @@ export const POST_OFFERS: PostOffer[] = [
       "Fixes for one-way audio, dropped registrations and failing trunks",
       "Call center builds: dialers, IVRs, live dashboards and CRM sync",
     ],
-    service: { to: "/services/voip-asterisk#asterisk-upgrades", label: "See what is included" },
+    service: { to: "/asterisk-upgrade-service", label: "See what is included" },
     whatsapp: "Hi Usama, I need help with our Asterisk system",
   },
   {
@@ -59,7 +59,7 @@ export const POST_OFFERS: PostOffer[] = [
       "PHP 8.2 or 8.3 to 8.4, 8.5 or 8.6, with blocking packages replaced or patched",
       "Tests added around sign-in, payments and key workflows first, if the app has few",
     ],
-    service: { to: "/services/laravel-development#laravel-upgrades", label: "See what is included" },
+    service: { to: "/laravel-upgrade-service", label: "See what is included" },
     whatsapp: "Hi Usama, I need help upgrading our Laravel app",
   },
   {

@@ -165,6 +165,8 @@ const App = () => {
           <Route key={`${prefix}/pjsip`} path={`${prefix}/tools/pjsip-config-generator`} element={<PjsipConfigGenerator key={prefix} />} />,
         ])}
         <Route path="/virtual-assistant" element={<ServiceDetail side="virtual-assistant" />} />
+        <Route path="/asterisk-upgrade-service" element={<ServiceDetail side="asterisk-upgrade" />} />
+        <Route path="/laravel-upgrade-service" element={<ServiceDetail side="laravel-upgrade" />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

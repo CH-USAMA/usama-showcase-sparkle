@@ -9,6 +9,8 @@ export interface ServiceSection {
   heading: string;
   body: string;
   bullets?: string[];
+  /** A link under the section, e.g. to the job's own landing page. */
+  link?: { to: string; label: string };
 }
 
 export interface Service {
@@ -62,6 +64,7 @@ export const servicesData: Service[] = [
       },
       {
         id: "laravel-upgrades",
+        link: { to: "/laravel-upgrade-service", label: "Read the full Laravel upgrade service" },
         heading: "Laravel and PHP upgrades, quoted up front",
         body: "PHP 8.2 stops getting security fixes on 31 December 2026, and every Laravel major version you skip makes the next jump bigger. Start with a free 30-minute call: I look at your versions, packages and tests, then quote a fixed price for an agreed scope, so you know the cost before any work starts. A one-version upgrade starts from $800. A typical upgrade covers:",
         bullets: [
@@ -133,6 +136,7 @@ export const servicesData: Service[] = [
       },
       {
         id: "asterisk-upgrades",
+        link: { to: "/asterisk-upgrade-service", label: "Read the full Asterisk upgrade service" },
         heading: "Asterisk upgrades and fixes, quoted up front",
         body: "If your PBX or call center runs on an Asterisk version that is out of support, or on a server nobody wants to touch, start with a free 30-minute call. I look at what you run, then quote a fixed price for an agreed scope, so you know the cost before any work starts. Upgrades of a single server start from $600 and fixes from $250. Most jobs are one of these:",
         bullets: [
@@ -521,9 +525,192 @@ export const assistantService: Service = {
   ],
 };
 
+/**
+ * Fixed-scope jobs with their own landing pages, for people searching for the job itself
+ * ("Asterisk upgrade service") rather than for a developer. Like assistantService they stay
+ * out of servicesData; the matching section on each parent service page links here.
+ */
+export const upgradeServices: Service[] = [
+  {
+    slug: "asterisk-upgrade",
+    path: "/asterisk-upgrade-service",
+    hue: "var(--hue-realtime)",
+    name: "Asterisk Upgrade Service",
+    eyebrow: "Asterisk upgrades",
+    title: "Asterisk Upgrade Service: Move to 22 or 24 LTS Without Dropping Calls",
+    metaTitle: "Asterisk Upgrade Service: 22/24 LTS & PJSIP | Usama Munawar",
+    metaDescription:
+      "Fixed-price Asterisk upgrades to 22 or 24 LTS, including chan_sip to PJSIP and Macro to Gosub, tested on a copy with a rollback plan. From $600.",
+    intro:
+      "Asterisk 20 has been on security fixes only since 19 October 2026 and reaches end of life on 19 October 2027, and Asterisk 21 is already out of support. I move production PBXs and call centers to Asterisk 22 or 24 LTS, including the move from chan_sip to PJSIP, on a copy of your server first, with a rollback plan and a cut-over in your quiet hours.",
+    outcomes: [
+      { value: "From $600", label: "Fixed price for a single-server upgrade" },
+      { value: "Copy first", label: "Tested on a clone before production is touched" },
+      { value: "Rollback", label: "Old server kept ready until the new one has run a full business day" },
+    ],
+    stack: ["Asterisk 20 / 22 / 24", "PJSIP", "chan_sip", "FreePBX", "Dialplan & Gosub", "AGI / AMI", "CDR", "Linux"],
+    pitch: {
+      title: "Planning an Asterisk upgrade?",
+      text: "Send your Asterisk version and a rough picture of your setup, and get a fixed quote after a free 30-minute call.",
+      heading: "Get off an unsupported",
+      accent: "Asterisk.",
+      lead: "Tell me what you run today. You get a fixed price, a date and a rollback plan before anything changes on your server.",
+    },
+    sections: [
+      {
+        heading: "Who this is for",
+        body: "You run Asterisk in production, for a call center or a business phone system, and one of these is true:",
+        bullets: [
+          "You are on Asterisk 13, 16, 18, 20 or 21, and your version is out of support or close to it",
+          "Your trunks and phones still use chan_sip, which was removed in Asterisk 21",
+          "Your dialplan relies on Macro(), Monitor() or DeadAGI, which newer versions removed",
+          "The person who built the server has left, and nobody wants to touch it",
+        ],
+      },
+      {
+        heading: "What the upgrade includes",
+        body: "Every upgrade follows the same steps, so nothing changes on your live server until the new version has proved itself.",
+        bullets: [
+          "An audit of the current server: version, modules in use, dialplan, trunks, queues, AGI scripts and anything compiled in by hand",
+          "chan_sip peers converted to PJSIP endpoints, with registrations and codecs matched to your carriers and phones",
+          "Macro() rewritten as Gosub(), Monitor() as MixMonitor() and other removed features replaced, so call flows behave as before",
+          "A copy of your server upgraded and tested with real calls: inbound, outbound, queues, IVR, voicemail and recordings",
+          "Cut-over in your quiet hours, with the old server left untouched as a rollback until the new one has run a full business day",
+          "A written handover: what changed, how to roll back and what to watch in the first week",
+        ],
+      },
+      {
+        heading: "Asterisk 22 or 24: which one you get",
+        body: "Asterisk 22 is fully supported until October 2028 and is what FreePBX 17 ships with. Asterisk 24, released on 5 November 2026, is supported for two years longer, until October 2031, and removes a few more old features. If you run FreePBX, or a distribution that does not support 24 yet, you go to 22; otherwise I usually recommend 24. Either way, the larger part of the work is the move off chan_sip and macros, and that carries over to every later version.",
+      },
+      {
+        heading: "Price and timeline",
+        body: "A single-server upgrade starts from $600. That covers a server with a few trunks, standard queues and an IVR. The price goes up with the number of servers, the amount of custom dialplan and AGI code, and whether chan_sip has to be converted. After a free 30-minute call and a look at your configuration, you get a fixed price and a date before any work starts. Most single-server upgrades take two to five working days from access to cut-over, most of it testing.",
+        bullets: [
+          "Fixes for one problem, such as one-way audio, a failing trunk or dropped registrations, start from $250",
+          "Several servers, clusters and call centers with custom dialers are quoted per project",
+        ],
+      },
+      {
+        heading: "Access and safety",
+        body: "I work over SSH or VPN with an account you create and can remove at any time. Nothing changes on the production server until the upgraded copy has passed test calls you have agreed to. Recordings, CDRs and voicemail are kept, and your customers' data stays on your servers. I sign an NDA first if you need one.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How much does an Asterisk upgrade cost?",
+        a: "A single-server upgrade starts from $600, and a fix for one problem, such as one-way audio or a failing trunk, from $250. The price goes up with the version gap, the amount of custom dialplan and AGI code, and whether chan_sip has to move to PJSIP. You get a fixed price after a free 30-minute call, before any work starts.",
+      },
+      {
+        q: "Will calls drop during the upgrade?",
+        a: "Calls in progress are not touched. The upgrade happens on a copy of your server, and the cut-over is a planned switch in your quiet hours, usually a few minutes in which new calls cannot connect. If anything misbehaves, traffic goes back to the old server.",
+      },
+      {
+        q: "Can I stay on chan_sip?",
+        a: "Only on Asterisk 20 or older, and Asterisk 20 reaches end of life on 19 October 2027. chan_sip was removed in Asterisk 21, so every supported upgrade path includes moving your trunks and phones to PJSIP.",
+      },
+      {
+        q: "Do you upgrade FreePBX systems?",
+        a: "Yes. FreePBX 17 ships with Asterisk 22, and when I last checked Sangoma had not announced support for Asterisk 24, so on FreePBX the target is Asterisk 22. Custom dialplan and AGI scripts added outside the FreePBX interface are checked and moved like on any other server.",
+      },
+      {
+        q: "What time zone do you work in?",
+        a: "I am based in Lahore, Pakistan (UTC+5). Cut-overs are scheduled in your quiet hours, whatever your time zone.",
+      },
+    ],
+  },
+  {
+    slug: "laravel-upgrade",
+    path: "/laravel-upgrade-service",
+    hue: "var(--hue-backend)",
+    name: "Laravel Upgrade Service",
+    eyebrow: "Laravel & PHP upgrades",
+    title: "Laravel and PHP Upgrade Service, at a Fixed Price",
+    metaTitle: "Laravel & PHP Upgrade Service, Fixed Price | Usama Munawar",
+    metaDescription:
+      "Fixed-price upgrades of production Laravel apps to Laravel 13 and current PHP, one version at a time with tests green. PHP 8.2 support ends 31 Dec 2026.",
+    intro:
+      "PHP 8.2 stops getting security fixes on 31 December 2026. Laravel 11 is already out of security support, and Laravel 12 loses it on 24 February 2027. I upgrade production Laravel apps one version at a time, with your tests green at each step and every step released on its own, so nothing breaks all at once.",
+    outcomes: [
+      { value: "From $800", label: "Fixed price for a one-version upgrade" },
+      { value: "Step by step", label: "One major version per release, never a big bang" },
+      { value: "Tests first", label: "Critical paths covered before any version changes" },
+    ],
+    stack: ["Laravel 10 to 13", "PHP 8.2 to 8.6", "Composer", "Pest / PHPUnit", "Rector", "GitHub Actions", "MySQL / PostgreSQL", "Docker"],
+    pitch: {
+      title: "Planning a Laravel upgrade?",
+      text: "Tell me your Laravel and PHP versions, and get a fixed quote after a free 30-minute call.",
+      heading: "Get onto a supported",
+      accent: "Laravel.",
+      lead: "Send your versions and what the app does. You get a fixed price and a step-by-step plan before any code changes.",
+    },
+    sections: [
+      {
+        heading: "Who this is for",
+        body: "You run a Laravel app that your business depends on, and one of these is true:",
+        bullets: [
+          "It runs on PHP 8.2, which stops getting security fixes on 31 December 2026, or on an older PHP that already gets none",
+          "It is on Laravel 11 or older, which no longer gets security fixes, or on Laravel 12, which loses them on 24 February 2027",
+          "A package you depend on blocks the upgrade, and nobody has had time to replace it",
+          "The app has few tests, so everyone is afraid to change the versions",
+        ],
+      },
+      {
+        heading: "What the upgrade includes",
+        body: "The work is planned so that each change is small, reviewed and released on its own.",
+        bullets: [
+          "An audit: Laravel and PHP versions, every Composer package and whether it has a compatible release, test coverage and the deploy setup",
+          "Tests added around sign-in, payments and your key workflows first, if the app has few",
+          "PHP upgraded first and released on its own, with deprecations logged on staging before production",
+          "Laravel upgraded one major version at a time (10 to 11 to 12 to 13), each step its own release with the tests green",
+          "Blocking packages updated, replaced or patched, and abandoned ones swapped for maintained alternatives",
+          "A CI job that runs your tests on the new PHP version, and a handover note listing everything that changed",
+        ],
+      },
+      {
+        heading: "Which versions you end up on",
+        body: "Laravel 13, released on 17 March 2026, needs PHP 8.3 or newer and supports PHP 8.6 from version 13.44.0. For most apps I recommend Laravel 13 on PHP 8.4 or 8.5: packages support both well, and PHP 8.4 gets security fixes until the end of 2028. If a key package is not ready for Laravel 13 yet, we stop at Laravel 12 on a supported PHP version and plan the last step for later.",
+      },
+      {
+        heading: "Price and timeline",
+        body: "A one-version upgrade of a typical app starts from $800: one Laravel major version, or one PHP version, with the tests passing and the release in production. Jumping several versions, replacing packages or writing tests first adds to that. After a free 30-minute call and read access to the repository, you get a fixed price for an agreed scope before any work starts. A one-version upgrade usually takes one to two weeks from start to production release, most of it checking on staging.",
+      },
+      {
+        heading: "How we work",
+        body: "I work in a branch of your repository and open pull requests your team can review. Every step goes to staging first, and production releases happen at a time you choose, with the previous release one deploy away. I sign an NDA before seeing the code if you need one.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How much does a Laravel upgrade cost?",
+        a: "Upgrading one Laravel major version, or one PHP version, starts from $800 for a typical app. The price goes up with how many versions you are jumping, how many packages need replacing and how little of the app is covered by tests. You get a fixed price after a free 30-minute call, before any work starts.",
+      },
+      {
+        q: "Can you upgrade from Laravel 8 or 9?",
+        a: "Yes. Older apps go up one major version at a time, so the quote covers several steps: Laravel 8 to 13 is five of them, and PHP usually has to move more than once along the way.",
+      },
+      {
+        q: "Do you use automated tools like Laravel Shift or Rector?",
+        a: "Yes, where they help: they handle many of the mechanical changes. What they cannot do is decide what to do about a blocking package, add the missing tests, check behaviour on staging and release safely, and that is most of the job.",
+      },
+      {
+        q: "Will the app go down during the upgrade?",
+        a: "Not for a normal upgrade. Each step is an ordinary deploy, and if something misbehaves, the previous release is one deploy away.",
+      },
+      {
+        q: "What if the app has no tests?",
+        a: "Then the first part of the job is a small set of tests around the paths that cost money when they break: sign-in, payments and your main workflows. They stay with you after the upgrade.",
+      },
+    ],
+  },
+];
+
+/** Every page that uses the service layout outside /services/:slug. */
+export const sideServices: Service[] = [assistantService, ...upgradeServices];
+
 export const servicePath = (s: Service) => s.path ?? `/services/${s.slug}`;
 
 export const getService = (slug?: string) => servicesData.find((s) => s.slug === slug);
 
 /** Side offers, each on its own route rather than /services/:slug. */
-export const getSideService = (slug: string) => [assistantService].find((s) => s.slug === slug);
+export const getSideService = (slug: string) => sideServices.find((s) => s.slug === slug);
